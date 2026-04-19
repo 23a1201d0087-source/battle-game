@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔️ Battle Formation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Rajdhani',sans-serif;background:#0a1a0a;color:#e8dcc8;min-height:100vh;overflow-x:hidden;user-select:none}
+.screen{display:none}.screen.active{display:block}
+/* TITLE */
+#title-screen{width:100vw;height:100vh;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(180,60,20,.18) 0%,transparent 70%),linear-gradient(180deg,#050e18 0%,#0a1a0e 40%,#0f1a08 70%,#1a2a08 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#title-screen::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 10% 15%,rgba(255,255,200,.8) 0%,transparent 100%),radial-gradient(1px 1px at 25% 8%,rgba(255,255,200,.6) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 40% 20%,rgba(255,255,200,.9) 0%,transparent 100%),radial-gradient(1px 1px at 60% 5%,rgba(255,255,200,.7) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 88% 10%,rgba(255,255,200,.8) 0%,transparent 100%),radial-gradient(1px 1px at 5% 22%,rgba(255,255,200,.7) 0%,transparent 100%);pointer-events:none;z-index:0;animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{0%{opacity:.6}100%{opacity:1}}
+#title-screen::after{content:'';position:absolute;bottom:0;left:0;right:0;height:220px;background:linear-gradient(180deg,transparent 0%,rgba(10,30,8,.95) 40%,#0a1a08 100%);clip-path:polygon(0% 100%,0% 55%,5% 48%,10% 42%,15% 38%,20% 34%,25% 30%,30% 36%,35% 28%,40% 22%,45% 26%,50% 20%,55% 24%,60% 18%,65% 24%,70% 30%,75% 26%,80% 32%,85% 36%,90% 40%,95% 44%,100% 48%,100% 100%);z-index:1;pointer-events:none}
+.title-glow{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(255,140,0,.08) 0%,transparent 70%);pointer-events:none;z-index:1}
+.title-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.title-emblem{font-size:3.5rem;line-height:1;animation:emblem-pulse 2.5s ease-in-out infinite;margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(255,180,0,.6))}
+@keyframes emblem-pulse{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.06) rotate(3deg)}}
+.title-main{font-family:'Cinzel',serif;font-size:clamp(2.2rem,6vw,4rem);font-weight:900;color:#ffd700;letter-spacing:8px;text-shadow:0 0 40px rgba(255,215,0,.7),0 0 80px rgba(255,140,0,.3);animation:title-breathe 3s ease-in-out infinite}
+@keyframes title-breathe{0%,100%{text-shadow:0 0 30px rgba(255,215,0,.5)}50%{text-shadow:0 0 60px rgba(255,215,0,.9),0 0 100px rgba(255,140,0,.5)}}
+.title-divider{display:flex;align-items:center;gap:12px;margin:16px 0 40px;width:340px}
+.title-divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,0,.5),transparent)}
+.title-sub-text{font-family:'Cinzel',serif;font-size:.85rem;letter-spacing:10px;color:rgba(200,200,140,.6);margin-bottom:50px}
+.title-menu{display:flex;flex-direction:column;gap:12px;align-items:center}
+.title-btn{position:relative;width:240px;padding:14px 30px;font-family:'Cinzel',serif;font-size:1rem;font-weight:700;letter-spacing:3px;cursor:pointer;border:none;border-radius:4px;transition:all .2s;overflow:hidden}
+.title-btn-primary{background:linear-gradient(135deg,#7d2900,#c0392b,#7d2900);background-size:200% 100%;color:#ffd700;border:1px solid rgba(255,215,0,.4);box-shadow:0 4px 24px rgba(192,57,43,.5);animation:btn-shimmer 3s linear infinite}
+@keyframes btn-shimmer{0%{background-position:200%}100%{background-position:-200%}}
+.title-btn-primary:hover{transform:scale(1.04) translateY(-2px);box-shadow:0 8px 32px rgba(192,57,43,.7)}
+.title-btn-secondary{background:rgba(255,255,255,.04);color:rgba(220,200,150,.85);border:1px solid rgba(255,215,0,.2)}
+.title-btn-secondary:hover{background:rgba(255,255,255,.09);transform:scale(1.02)}
+.title-btn-tertiary{background:transparent;color:rgba(180,160,100,.6);border:1px solid rgba(255,255,255,.08);font-size:.8rem;letter-spacing:2px}
+.title-footer{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:.65rem;letter-spacing:3px;color:rgba(180,160,100,.3);z-index:2}
+.title-silhouette{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 40px;z-index:2;pointer-events:none}
+.sil-char{opacity:.18;filter:brightness(0) invert(.3) sepia(1) hue-rotate(60deg)}
+.sil-char svg{width:60px;height:78px}
+.sil-char:nth-child(even){transform:scaleX(-1)}
+/* SETUP */
+#setup-screen{min-height:100vh;background:linear-gradient(180deg,#0a1a2e 0%,#0d2010 50%,#1a3010 100%);padding:30px 20px;position:relative}
+.setup-back-btn{position:absolute;left:20px;top:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 14px;color:rgba(200,200,150,.7);font-size:.85rem;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:700;transition:all .15s}
+.setup-back-btn:hover{background:rgba(255,255,255,.12);color:#e8dcc8}
+.setup-header{text-align:center;margin-bottom:28px}
+#setup-screen h1{font-family:'Cinzel',serif;font-size:2rem;font-weight:900;color:#ffd700;text-shadow:0 0 20px rgba(255,215,0,.5);letter-spacing:4px}
+.setup-container{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:860px;margin:0 auto 20px}
+.team-setup{background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;position:relative;overflow:hidden}
+.team-setup::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#4caf50,transparent)}
+.team-b-setup-card::before{background:linear-gradient(90deg,transparent,#f44336,transparent)}
+.team-setup h2{font-family:'Cinzel',serif;font-size:1rem;margin-bottom:14px;color:#7cfc00;letter-spacing:2px}
+.team-b-setup-card h2{color:#ff6b6b}
+.team-setup input[type=text],.team-setup select{width:100%;padding:9px 12px;margin-bottom:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;color:#e8dcc8;font-family:'Rajdhani',sans-serif;font-size:.95rem}
+.team-setup input:focus,.team-setup select:focus{outline:none;border-color:rgba(100,220,50,.5)}
+.team-setup select option{background:#1a2a0a}
+.add-member{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.add-member input{flex:1;min-width:90px}
+.add-member select{flex:1.2;min-width:110px}
+.member-tag{background:rgba(76,175,80,.12);border:1px solid rgba(76,175,80,.25);border-radius:8px;padding:7px 12px;margin:4px 0;display:flex;justify-content:space-between;align-items:center;font-size:.9rem}
+.member-tag .remove{cursor:pointer;color:#ff6b6b}
+.setup-actions{text-align:center;display:flex;gap:12px;justify-content:center;max-width:860px;margin:0 auto}
+button{cursor:pointer;border:none;border-radius:10px;font-family:'Rajdhani',sans-serif;font-weight:700;transition:all .18s;letter-spacing:1px}
+.btn-primary{padding:12px 28px;font-size:1rem;background:linear-gradient(135deg,#2e7d32,#4caf50,#2e7d32);background-size:200% 100%;color:#fff;box-shadow:0 4px 20px rgba(76,175,80,.4);animation:btn-shine 3s linear infinite}
+@keyframes btn-shine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(76,175,80,.6)}
+.btn-secondary{padding:12px 22px;font-size:.95rem;background:rgba(255,255,255,.08);color:#ccc;border:1px solid rgba(255,255,255,.15)}
+.btn-secondary:hover{background:rgba(255,255,255,.14)}
+/* BATTLE SCREEN */
+#battle-screen{width:100vw;min-height:100vh;background:linear-gradient(180deg,#87CEEB 0%,#b0ddf5 18%,#c8e8c0 35%,#6aaa40 42%,#5a9a38 50%,#c8b090 54%,#d4bc98 68%,#c0a87a 100%);position:relative;overflow:hidden}
+#projectile-canvas{position:absolute;inset:0;pointer-events:none;z-index:12}
+#pause-btn{position:absolute;top:12px;right:12px;z-index:20;width:38px;height:38px;border-radius:50%;background:rgba(76,175,80,.85);border:2px solid rgba(255,255,255,.3);color:#fff;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+.turn-badge{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);border:1px solid rgba(255,215,0,.5);border-radius:20px;padding:6px 20px;z-index:20;font-family:'Cinzel',serif;font-size:.85rem;color:#ffd700;white-space:nowrap;text-shadow:0 0 10px rgba(255,215,0,.5)}
+/* CHARACTERS */
+.battlefield-chars{position:absolute;bottom:18%;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 6%;z-index:10}
+.team-side{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;max-width:45%}
+.team-side.team-b{flex-direction:row-reverse}
+.bf-char{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s,filter .2s;position:relative;padding:2px}
+.bf-char:hover:not(.dead){transform:scale(1.06) translateY(-5px)}
+.bf-char.dead{opacity:.22;filter:grayscale(1) brightness(0.6);pointer-events:none;cursor:default}
+.bf-char.active-turn-team{filter:drop-shadow(0 0 6px rgba(124,252,0,.6))}
+.bf-char.selected-actor{filter:drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px rgba(255,215,0,.4))!important;transform:scale(1.1) translateY(-6px)!important}
+.bf-char.selected-actor .char-select-ring{border-color:#ffd700;opacity:1}
+.bf-char.selected-target{filter:drop-shadow(0 0 10px #ff4444) drop-shadow(0 0 20px rgba(255,60,60,.4))!important;transform:scale(1.08) translateY(-4px)!important}
+.bf-char.selected-target .char-select-ring{border-color:#ff4444;opacity:1}
+.char-select-ring{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);width:56px;height:8px;border:2px solid transparent;border-radius:50%;opacity:0;transition:opacity .2s,border-color .2s;background:radial-gradient(ellipse,rgba(255,215,0,.2),transparent)}
+.bf-char.hit-flash{animation:hit-anim .35s ease!important}
+@keyframes hit-anim{0%,100%{transform:translateX(0)}25%{transform:translateX(10px) scale(1.05)}75%{transform:translateX(-8px)}}
+.bf-char.healing{animation:heal-glow .8s ease-in-out 2!important}
+@keyframes heal-glow{0%,100%{filter:drop-shadow(0 0 4px #2ecc71)}50%{filter:drop-shadow(0 0 20px #2ecc71) brightness(1.3)}}
+.bf-char.evading{animation:evade-shake .5s ease-in-out!important}
+@keyframes evade-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.bf-char svg{width:60px;height:78px}
+.char-overhead{display:flex;flex-direction:column;align-items:center;margin-bottom:4px;width:76px}
+.char-name-tag{font-size:.58rem;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.99);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px;text-align:center;margin-bottom:2px}
+.char-status-icons{display:flex;gap:2px;margin-bottom:2px;min-height:14px;justify-content:center}
+.status-icon{font-size:.58rem;background:rgba(0,0,0,.7);border-radius:3px;padding:1px 3px;border:1px solid rgba(255,255,255,.2)}
+.status-icon.defend{color:#3498db}.status-icon.evade{color:#f39c12}
+.overhead-hp-track{width:72px;height:7px;background:rgba(0,0,0,.7);border-radius:4px;overflow:hidden;border:1px solid rgba(0,0,0,.6)}
+.overhead-hp-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#27ae60,#2ecc71);transition:width .5s cubic-bezier(.25,1,.5,1)}
+.overhead-hp-fill.medium{background:linear-gradient(90deg,#e67e22,#f1c40f)}
+.overhead-hp-fill.low{background:linear-gradient(90deg,#c0392b,#e74c3c);animation:hp-crit .7s ease-in-out infinite}
+@keyframes hp-crit{0%,100%{opacity:1}50%{opacity:.45}}
+.overhead-hp-text{font-size:.5rem;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.99);margin-top:2px;font-weight:700}
+.char-shadow{width:50px;height:8px;background:rgba(0,0,0,.25);border-radius:50%;margin-top:-2px;flex-shrink:0}
+/* SKILL PANEL */
+#skill-panel{position:absolute;top:10px;left:10px;z-index:20;background:rgba(8,14,8,.94);border:2px solid rgba(80,180,50,.45);border-radius:12px;padding:10px;min-width:218px;backdrop-filter:blur(8px);box-shadow:0 4px 24px rgba(0,0,0,.6)}
+.skill-panel-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.action-light{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#c0392b);box-shadow:0 0 12px rgba(255,60,60,.8);border:2px solid rgba(0,0,0,.5);flex-shrink:0;transition:all .3s}
+.action-light.go{background:radial-gradient(circle at 35% 35%,#7fff00,#4caf50);box-shadow:0 0 14px rgba(100,255,50,.9)}
+.actor-mini-info{flex:1}
+.actor-mini-name{font-size:.82rem;font-weight:700;color:#7cfc00;line-height:1.1}
+.actor-mini-type{font-size:.64rem;color:rgba(180,200,140,.6)}
+.energy-bar-wrap{margin-bottom:8px}
+.energy-label{font-size:.58rem;color:rgba(93,173,226,.8);margin-bottom:2px;display:flex;justify-content:space-between}
+.energy-track{width:100%;height:5px;background:rgba(0,50,100,.4);border-radius:3px;overflow:hidden;border:1px solid rgba(52,152,219,.2)}
+.energy-fill{height:100%;background:linear-gradient(90deg,#2980b9,#5dade2);border-radius:3px;transition:width .4s ease}
+.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.skill-btn{background:rgba(20,40,15,.8);border:1.5px solid rgba(80,180,50,.4);border-radius:7px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:all .15s;min-height:64px;position:relative}
+.skill-btn:hover:not(.disabled){transform:scale(1.06) translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.skill-btn:active:not(.disabled){transform:scale(.95)}
+.skill-btn.disabled{opacity:.3;pointer-events:none;cursor:not-allowed}
+.skill-btn.basic{border-color:rgba(255,165,0,.5)}
+.skill-btn.defend-skill{border-color:rgba(52,152,219,.5)}
+.skill-btn.heal-skill{border-color:rgba(46,204,113,.5)}
+.skill-btn.evade-skill{border-color:rgba(243,156,18,.5)}
+.skill-btn.active-buff{animation:buff-pulse 1.2s ease-in-out infinite}
+@keyframes buff-pulse{0%,100%{box-shadow:0 0 0 0 rgba(52,152,219,.5)}50%{box-shadow:0 0 0 5px rgba(52,152,219,.15)}}
+.skill-icon{font-size:1.4rem;line-height:1}
+.skill-label{font-size:.56rem;color:rgba(200,230,150,.85);margin-top:2px;text-align:center;line-height:1.2}
+.skill-cost{font-size:.54rem;color:#5dade2;font-weight:700;background:rgba(0,50,100,.5);border-radius:3px;padding:1px 4px;margin-top:2px}
+.skill-cost.free{color:#f39c12;background:rgba(100,50,0,.5)}
+.target-hint{font-size:.62rem;color:rgba(255,100,100,.8);text-align:center;margin-top:6px;min-height:14px}
+/* BOTTOM HP */
+.bottom-bars{position:absolute;bottom:0;left:0;right:0;padding:8px 16px 6px;background:linear-gradient(0deg,rgba(0,0,0,.75) 0%,transparent 100%);z-index:15;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.team-hp-section.right{display:flex;flex-direction:column;align-items:flex-end}
+.member-hp-row{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.team-hp-section.right .member-hp-row{flex-direction:row-reverse}
+.hp-avatar{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:.75rem;background:rgba(0,0,0,.5)}
+.member-hp-track{flex:1;height:7px;background:rgba(0,0,0,.55);border-radius:3px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.member-hp-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#2ecc71,#1abc9c);transition:width .6s cubic-bezier(.25,1,.5,1)}
+.member-hp-fill.medium{background:linear-gradient(90deg,#f39c12,#f1c40f)}
+.member-hp-fill.low{background:linear-gradient(90deg,#c0392b,#e74c3c);animation:hp-pulse .9s ease-in-out infinite}
+@keyframes hp-pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.member-hp-label{font-size:.58rem;color:rgba(220,220,200,.6);min-width:52px;text-align:right;white-space:nowrap}
+.team-hp-section.right .member-hp-label{text-align:left}
+/* BATTLE LOG */
+#battle-log-box{position:absolute;bottom:112px;left:50%;transform:translateX(-50%);width:380px;z-index:18;background:rgba(5,10,5,.88);border:1px solid rgba(80,180,50,.3);border-radius:10px;padding:8px 12px;max-height:110px;overflow-y:auto;backdrop-filter:blur(4px)}
+#battle-log-box::-webkit-scrollbar{width:3px}
+#battle-log-box::-webkit-scrollbar-thumb{background:rgba(100,200,50,.3)}
+.log-line{font-size:.76rem;color:#c8d8a8;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04);animation:log-in .25s ease}
+.log-line.skill-line{color:#d7bde2}.log-line.kill-line{color:#ff6b6b;font-weight:700}
+.log-line.defend-line{color:#5dade2}.log-line.heal-line{color:#2ecc71;font-weight:700}.log-line.evade-line{color:#f39c12}
+@keyframes log-in{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.panel-bottom-btns{display:flex;gap:4px;margin-top:8px}
+.panel-btn{flex:1;padding:5px 4px;font-size:.66rem;border-radius:6px;background:rgba(30,60,20,.7);border:1px solid rgba(80,180,50,.3);color:#a8d8a0;text-align:center;cursor:pointer;transition:background .15s}
+.panel-btn:hover{background:rgba(50,100,30,.8)}
+/* FX */
+.dmg-pop{position:fixed;pointer-events:none;z-index:9999;font-family:'Cinzel',serif;font-size:1.8rem;font-weight:900;text-shadow:2px 2px 0 rgba(0,0,0,.8);animation:pop-fly 1.3s ease-out forwards}
+.dmg-pop.attack{color:#ff4444}.dmg-pop.skill{color:#c39bd3}.dmg-pop.heal-pop{color:#2ecc71;font-size:1.5rem}
+.dmg-pop.defend-pop{color:#3498db;font-size:1.2rem}.dmg-pop.evade-pop{color:#f39c12;font-size:1.2rem}
+.dmg-pop.blocked,.dmg-pop.miss{color:#bdc3c7;font-size:1rem}
+@keyframes pop-fly{0%{transform:translateY(0) scale(.7);opacity:1}20%{transform:translateY(-18px) scale(1.25);opacity:1}100%{transform:translateY(-85px) scale(.85);opacity:0}}
+.skill-flash-overlay{position:fixed;inset:0;pointer-events:none;z-index:998;animation:skill-flash .5s ease-out forwards}
+@keyframes skill-flash{0%{opacity:.5}100%{opacity:0}}
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal.hidden{display:none}
+.modal-box{background:linear-gradient(135deg,#0d1f0d,#060f06);border:1px solid rgba(76,175,80,.3);border-radius:18px;padding:32px 40px;text-align:center;position:relative;overflow:hidden}
+.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#4caf50,transparent)}
+.modal-box h2{font-family:'Cinzel',serif;font-size:1.9rem;color:#ffd700;text-shadow:0 0 20px rgba(255,215,0,.6);margin-bottom:20px;letter-spacing:2px}
+.modal-box button{margin:6px}
+.save-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.9rem}
+.save-item small{color:rgba(180,200,140,.4);font-size:.72rem;display:block}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(5,15,5,.94);border:1px solid rgba(76,175,80,.4);color:#c8e6c9;padding:10px 22px;border-radius:10px;font-size:.9rem;font-weight:600;z-index:9999;animation:log-in .3s ease;white-space:nowrap}
+.barrel{position:absolute;bottom:28%;z-index:3;width:44px;height:52px}
+.barrel-left{left:10%}.barrel-right{right:10%}
+.terrain-svg{position:absolute;bottom:30%;left:0;width:100%;z-index:1;pointer-events:none}
+.arena-oval{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);width:52%;height:80px;background:radial-gradient(ellipse,rgba(200,180,140,.6) 0%,rgba(180,160,120,.2) 70%,transparent 100%);border:2px solid rgba(160,140,100,.4);border-radius:50%;z-index:2}
+.river-oval{position:absolute;bottom:33%;left:26%;width:48%;height:48px;background:linear-gradient(180deg,rgba(100,190,230,.65),rgba(70,160,210,.35));border-radius:50%;z-index:2;border:1px solid rgba(150,210,240,.3)}
+</style>
+</head>
+<body>
+
+<div id="title-screen" class="screen active">
+  <div class="title-glow"></div>
+  <div class="title-silhouette">
+    <div class="sil-char" id="sil-0"></div><div class="sil-char" id="sil-1"></div><div class="sil-char" id="sil-2"></div>
+    <div style="flex:1"></div>
+    <div class="sil-char" id="sil-3"></div><div class="sil-char" id="sil-4"></div><div class="sil-char" id="sil-5"></div>
+  </div>
+  <div class="title-content">
+    <div class="title-emblem">⚔️</div>
+    <div class="title-main">Battle Formation</div>
+    <div class="title-divider"><div class="title-divider-line"></div><div>🔥</div><div class="title-divider-line"></div></div>
+    <div class="title-sub-text" style="margin-bottom:32px">Chiến Đấu Theo Lượt · Quản Lý Đội Hình</div>
+    <div class="title-menu">
+      <button class="title-btn title-btn-primary" onclick="showSetup()">⚔ Chơi Mới</button>
+      <button class="title-btn title-btn-secondary" onclick="showSavesModal()">📂 Tiếp Tục</button>
+      <button class="title-btn title-btn-tertiary" onclick="showAbout()">ℹ Hướng Dẫn</button>
+    </div>
+  </div>
+  <div class="title-footer">v5.0 · Battle Formation RPG</div>
+</div>
+
+<div id="setup-screen" class="screen">
+  <button class="setup-back-btn" onclick="showTitle()">← Quay Lại</button>
+  <div class="setup-header"><h1>⚔ CHỌN ĐỘI HÌNH</h1></div>
+  <div class="setup-container">
+    <div class="team-setup">
+      <h2>🛡 Đội của bạn</h2>
+      <input type="text" id="team-a-name" placeholder="Tên đội..." value="Anh Hùng">
+      <div id="team-a-members"></div>
+      <div class="add-member">
+        <input type="text" id="new-name-a" placeholder="Tên nhân vật...">
+        <select id="new-type-a">
+          <option value="warrior">⚔ Chiến Binh</option>
+          <option value="mage">🔥 Pháp Sư</option>
+          <option value="archer">🏹 Cung Thủ</option>
+        </select>
+        <button onclick="addMember('a')" style="padding:9px 14px;background:rgba(76,175,80,.4);color:#c8e6c9;border:1px solid rgba(76,175,80,.4);border-radius:8px;font-weight:700">+</button>
+      </div>
+    </div>
+    <div class="team-setup team-b-setup-card">
+      <h2>💀 Đội đối thủ</h2>
+      <input type="text" id="team-b-name" placeholder="Tên đội..." value="Bóng Tối">
+      <div id="team-b-members"></div>
+      <div class="add-member">
+        <input type="text" id="new-name-b" placeholder="Tên nhân vật...">
+        <select id="new-type-b">
+          <option value="warrior">⚔ Chiến Binh</option>
+          <option value="mage">🔥 Pháp Sư</option>
+          <option value="archer">🏹 Cung Thủ</option>
+        </select>
+        <button onclick="addMember('b')" style="padding:9px 14px;background:rgba(244,67,54,.3);color:#ffcdd2;border:1px solid rgba(244,67,54,.4);border-radius:8px;font-weight:700">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="setup-actions">
+    <button class="btn-primary" onclick="startBattle()">⚔ BẮT ĐẦU CHIẾN ĐẤU</button>
+  </div>
+</div>
+
+<div id="battle-screen" class="screen">
+  <svg class="terrain-svg" viewBox="0 0 800 120" preserveAspectRatio="none">
+    <path d="M0 120 L0 60 Q100 20 200 55 Q280 80 360 40 Q440 5 520 50 Q600 80 680 35 Q740 10 800 45 L800 120Z" fill="#4a8a30" opacity="0.9"/>
+    <path d="M0 120 L0 80 Q80 50 160 70 Q240 85 320 60 Q400 40 480 65 Q560 85 640 55 Q720 30 800 60 L800 120Z" fill="#5a9a38" opacity="0.8"/>
+  </svg>
+  <div class="river-oval"></div>
+  <svg class="barrel barrel-left" viewBox="0 0 44 52"><rect x="4" y="4" width="36" height="44" rx="8" fill="#4a7a28"/><rect x="1" y="12" width="42" height="5" rx="2" fill="#3a6020"/><rect x="1" y="35" width="42" height="5" rx="2" fill="#3a6020"/><circle cx="22" cy="26" r="7" fill="#c8e820" opacity="0.85"/><path d="M22 26 L22 19 A7 7 0 0 1 28 23Z" fill="#3a6020"/><path d="M22 26 L28 29 A7 7 0 0 1 16 29Z" fill="#3a6020"/><path d="M22 26 L16 23 A7 7 0 0 1 22 19Z" fill="#3a6020"/><circle cx="22" cy="26" r="2.5" fill="#3a6020"/></svg>
+  <svg class="barrel barrel-right" viewBox="0 0 44 52"><rect x="4" y="4" width="36" height="44" rx="8" fill="#4a7a28"/><rect x="1" y="12" width="42" height="5" rx="2" fill="#3a6020"/><rect x="1" y="35" width="42" height="5" rx="2" fill="#3a6020"/><circle cx="22" cy="26" r="7" fill="#c8e820" opacity="0.85"/><path d="M22 26 L22 19 A7 7 0 0 1 28 23Z" fill="#3a6020"/><path d="M22 26 L28 29 A7 7 0 0 1 16 29Z" fill="#3a6020"/><path d="M22 26 L16 23 A7 7 0 0 1 22 19Z" fill="#3a6020"/><circle cx="22" cy="26" r="2.5" fill="#3a6020"/></svg>
+  <div class="arena-oval"></div>
+  <canvas id="projectile-canvas"></canvas>
+  <div class="battlefield-chars">
+    <div class="team-side team-a" id="bf-team-a"></div>
+    <div class="team-side team-b" id="bf-team-b"></div>
+  </div>
+  <div class="turn-badge" id="turn-badge">Lượt 1</div>
+  <button id="pause-btn" onclick="showTitle()">🏠</button>
+  <div id="skill-panel">
+    <div class="skill-panel-header">
+      <div class="action-light" id="action-light"></div>
+      <div class="actor-mini-info">
+        <div class="actor-mini-name" id="panel-actor-name">—</div>
+        <div class="actor-mini-type" id="panel-actor-type">Chọn nhân vật</div>
+      </div>
+    </div>
+    <div class="energy-bar-wrap">
+      <div class="energy-label"><span>⚡ Năng Lượng</span><span id="energy-text">0/0</span></div>
+      <div class="energy-track"><div class="energy-fill" id="energy-fill" style="width:0%"></div></div>
+    </div>
+    <div class="skill-grid" id="skill-grid"></div>
+    <div class="target-hint" id="target-hint"></div>
+    <div class="panel-bottom-btns">
+      <div class="panel-btn" onclick="saveGame()">💾 Lưu</div>
+      <div class="panel-btn" onclick="showSavesModal()">📂 Load</div>
+      <div class="panel-btn" onclick="showTitle()">🏠 Menu</div>
+    </div>
+  </div>
+  <div id="battle-log-box"><div id="log-content"></div></div>
+  <div class="bottom-bars">
+    <div class="team-hp-section" id="hp-team-a"></div>
+    <div class="team-hp-section right" id="hp-team-b"></div>
+  </div>
+</div>
+
+<div id="winner-modal" class="modal hidden">
+  <div class="modal-box">
+    <h2 id="winner-text">🏆 Chiến Thắng!</h2>
+    <button class="btn-primary" onclick="showTitle()">🏠 Menu Chính</button>
+    <button class="btn-secondary" style="margin-left:8px" onclick="restartGame()">🔄 Chơi Lại</button>
+  </div>
+</div>
+<div id="saves-modal" class="modal hidden">
+  <div class="modal-box" style="min-width:360px">
+    <h2 style="font-size:1.2rem;margin-bottom:14px;color:#7cfc00">📂 Danh Sách Save</h2>
+    <div id="saves-list"></div>
+    <button class="btn-secondary" style="margin-top:14px" onclick="closeSaves()">✕ Đóng</button>
+  </div>
+</div>
+<div id="about-modal" class="modal hidden">
+  <div class="modal-box" style="max-width:480px;text-align:left">
+    <h2 style="font-size:1.3rem;margin-bottom:16px;text-align:center">📖 Hướng Dẫn</h2>
+    <div style="font-size:.88rem;line-height:1.75;color:rgba(220,210,180,.85)">
+      <p style="margin-bottom:8px">⚔ <b style="color:#ffd700">Chiến Binh</b> — HP cao. Kỹ năng: <b>Shield Bash</b> (1.5x + khiên 30), <b>Phòng Thủ</b> (chặn đòn tiếp theo).</p>
+      <p style="margin-bottom:8px">🔥 <b style="color:#ffd700">Pháp Sư</b> — Sát thương cao. Kỹ năng: <b>Fireball</b> (AoE tất cả địch), <b>Hồi Máu</b> (hồi 30–50 HP).</p>
+      <p style="margin-bottom:8px">🏹 <b style="color:#ffd700">Cung Thủ</b> — Linh hoạt. Kỹ năng: <b>Multi Shot</b> (3 phát ngẫu nhiên), <b>Né Tránh</b> (né đòn tiếp theo).</p>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:10px 0">
+      <p style="margin-bottom:6px">👆 <b style="color:#7cfc00">Click nhân vật phe mình</b> → chọn làm actor (viền vàng).</p>
+      <p style="margin-bottom:6px">🎯 <b style="color:#ff6b6b">Click nhân vật phe địch</b> → chọn mục tiêu (viền đỏ).</p>
+      <p>✨ <b>Nhấn skill</b> ở bảng trái để ra đòn — đạn/phép sẽ bay qua sân!</p>
+    </div>
+    <button class="btn-primary" style="margin-top:16px;width:100%" onclick="document.getElementById('about-modal').classList.add('hidden')">Đã Hiểu!</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CHARACTER SVGs  —  dùng id tĩnh để tránh conflict
+═══════════════════════════════════════════════ */
+const CHAR_SVG = {
+  warrior:(dead=false)=>`<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" style="opacity:${dead?.25:1}">
+    <path d="M27 46 Q14 65 12 85 Q22 82 28 86 Q34 68 40 54Z" fill="#8b0000"/>
+    <path d="M53 46 Q66 65 68 85 Q58 82 52 86 Q46 68 40 54Z" fill="#700000"/>
+    <rect x="28" y="48" width="24" height="30" rx="3" fill="#c0392b"/>
+    <rect x="30" y="51" width="8" height="16" rx="2" fill="#e74c3c"/>
+    <rect x="42" y="51" width="8" height="16" rx="2" fill="#e74c3c"/>
+    <rect x="28" y="72" width="24" height="3" rx="1" fill="#922b21"/>
+    <rect x="26" y="74" width="28" height="6" rx="3" fill="#7d6608"/>
+    <rect x="37" y="71" width="6" height="12" rx="1" fill="#f0b429"/>
+    <rect x="28" y="80" width="10" height="18" rx="3" fill="#922b21"/>
+    <rect x="42" y="80" width="10" height="18" rx="3" fill="#922b21"/>
+    <rect x="26" y="94" width="13" height="7" rx="4" fill="#5d4037"/>
+    <rect x="41" y="94" width="13" height="7" rx="4" fill="#5d4037"/>
+    <ellipse cx="18" cy="65" rx="10" ry="13" fill="#c0392b"/>
+    <ellipse cx="18" cy="65" rx="6" ry="9" fill="#e74c3c"/>
+    <ellipse cx="18" cy="65" rx="2.5" ry="2.5" fill="#f39c12"/>
+    <rect x="60" y="38" width="4" height="38" rx="2" fill="#bdc3c7"/>
+    <rect x="55" y="57" width="14" height="4" rx="1" fill="#7d6608"/>
+    <rect x="61" y="34" width="2" height="8" rx="1" fill="#f0b429"/>
+    <ellipse cx="40" cy="30" rx="12" ry="13" fill="#f0c080"/>
+    <path d="M28 30 Q28 16 40 14 Q52 16 52 30Z" fill="#c0392b"/>
+    <rect x="28" y="27" width="24" height="4" rx="2" fill="#922b21"/>
+    <rect x="37" y="14" width="6" height="8" rx="2" fill="#f0b429"/>
+    <circle cx="37" cy="33" r="1.8" fill="#fff"/><circle cx="43" cy="33" r="1.8" fill="#fff"/>
+    <circle cx="37.5" cy="33" r="0.9" fill="#2c3e50"/><circle cx="43.5" cy="33" r="0.9" fill="#2c3e50"/>
+  </svg>`,
+  mage:(dead=false)=>`<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" style="opacity:${dead?.25:1}">
+    <path d="M26 54 Q16 74 14 92 Q24 88 32 92 Q36 74 40 60Z" fill="#4a235a"/>
+    <path d="M54 54 Q64 74 66 92 Q56 88 48 92 Q44 74 40 60Z" fill="#3a1a4a"/>
+    <rect x="27" y="50" width="26" height="28" rx="6" fill="#6c3483"/>
+    <rect x="30" y="54" width="20" height="18" rx="4" fill="#7d3c98"/>
+    <path d="M27 50 Q40 56 53 50" fill="none" stroke="#d4ac0d" stroke-width="1.5"/>
+    <path d="M27 76 Q40 82 53 76" fill="none" stroke="#d4ac0d" stroke-width="1.5"/>
+    <rect x="25" y="74" width="30" height="5" rx="2.5" fill="#d4ac0d"/>
+    <path d="M27 58 Q14 63 12 73 L20 75 Q22 68 28 65Z" fill="#6c3483"/>
+    <path d="M53 58 Q66 63 68 73 L60 75 Q58 68 52 65Z" fill="#6c3483"/>
+    <rect x="66" y="18" width="3.5" height="66" rx="1.5" fill="#6d4c41"/>
+    <circle cx="67.5" cy="16" r="8" fill="#9b59b6" opacity="0.5"/>
+    <circle cx="67.5" cy="16" r="5.5" fill="#d7bde2"/>
+    <circle cx="67.5" cy="16" r="2.5" fill="#9b59b6"/>
+    <ellipse cx="40" cy="30" rx="11" ry="12" fill="#f0c080"/>
+    <path d="M29 32 Q29 18 40 15 Q51 18 51 32Z" fill="#4a235a"/>
+    <path d="M27 32 L53 32 L51 37 L29 37Z" fill="#4a235a"/>
+    <rect x="26" y="34" width="28" height="3.5" rx="1.5" fill="#6c3483"/>
+    <circle cx="36" cy="33" r="2.2" fill="#2c3e50"/><circle cx="44" cy="33" r="2.2" fill="#2c3e50"/>
+    <circle cx="36.5" cy="32.5" r="0.9" fill="#fff"/><circle cx="44.5" cy="32.5" r="0.9" fill="#fff"/>
+    <path d="M37 38 Q40 42 43 38" fill="none" stroke="#c0392b" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>`,
+  archer:(dead=false)=>`<svg viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" style="opacity:${dead?.25:1}">
+    <path d="M27 50 Q16 68 14 88 Q24 84 30 88 Q36 70 40 57Z" fill="#1a5c30"/>
+    <path d="M53 50 Q64 68 66 88 Q56 84 50 88 Q44 70 40 57Z" fill="#145228"/>
+    <rect x="28" y="50" width="24" height="28" rx="3" fill="#2e7d32"/>
+    <rect x="30" y="53" width="8" height="16" rx="2" fill="#388e3c"/>
+    <rect x="42" y="53" width="8" height="16" rx="2" fill="#388e3c"/>
+    <rect x="16" y="46" width="8" height="30" rx="3" fill="#795548"/>
+    <rect x="17" y="42" width="6" height="7" rx="2" fill="#5d4037"/>
+    <line x1="19" y1="42" x2="19" y2="52" stroke="#c0392b" stroke-width="1.2"/>
+    <line x1="21" y1="42" x2="21" y2="52" stroke="#f4d03f" stroke-width="1.2"/>
+    <line x1="23" y1="42" x2="23" y2="52" stroke="#c0392b" stroke-width="1.2"/>
+    <rect x="26" y="74" width="28" height="5" rx="2.5" fill="#5d4037"/>
+    <rect x="37" y="71" width="6" height="11" rx="1" fill="#f0b429"/>
+    <rect x="29" y="79" width="10" height="16" rx="3" fill="#1b5e20"/>
+    <rect x="41" y="79" width="10" height="16" rx="3" fill="#1b5e20"/>
+    <rect x="27" y="91" width="13" height="7" rx="4" fill="#4e342e"/>
+    <rect x="40" y="91" width="13" height="7" rx="4" fill="#4e342e"/>
+    <path d="M58 22 Q68 46 58 70" fill="none" stroke="#795548" stroke-width="4" stroke-linecap="round"/>
+    <line x1="38" y1="52" x2="62" y2="52" stroke="#c8a97e" stroke-width="2"/>
+    <polygon points="62,52 57,49 57,55" fill="#c0392b"/>
+    <path d="M51 42 Q59 48 59 52 Q59 56 51 62" fill="none" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="40" cy="30" rx="12" ry="13" fill="#d4a76a"/>
+    <path d="M28 32 Q28 17 40 14 Q52 17 52 32Z" fill="#1a5c30"/>
+    <path d="M26 29 Q28 36 37 38 Q40 39 43 38 Q52 36 54 29" fill="#1a5c30"/>
+    <circle cx="36" cy="33" r="2" fill="#1a1a2e"/><circle cx="44" cy="33" r="2" fill="#1a1a2e"/>
+    <circle cx="36.5" cy="32.5" r="0.8" fill="#fff"/><circle cx="44.5" cy="32.5" r="0.8" fill="#fff"/>
+    <path d="M37 38 Q40 42 43 39" fill="none" stroke="#7d4a2a" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>`
+};
+
+/* ═══════════════════════════════════════════════
+   PROJECTILE ENGINE  —  fix createRadialGradient crash
+   Tất cả canvas draw function đều wrap try/catch
+   và validate tọa độ trước khi vẽ
+═══════════════════════════════════════════════ */
+const canvas = document.getElementById('projectile-canvas');
+const ctx    = canvas.getContext('2d');
+let projectiles=[], particles=[], animFrame=null;
+
+function resizeCanvas(){
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+/* Helper: kiểm tra số hợp lệ cho canvas */
+const isFiniteNum = v => typeof v==='number' && isFinite(v) && !isNaN(v);
+const safeNum     = (v,fallback=0) => isFiniteNum(v)?v:fallback;
+
+const PROJ = {
+  sword:{
+    draw(p){
+      try{
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(safeNum(p.angle));
+        ctx.fillStyle='#bdc3c7';
+        ctx.beginPath(); ctx.moveTo(-14,-2); ctx.lineTo(14,-2); ctx.lineTo(16,0); ctx.lineTo(14,2); ctx.lineTo(-14,2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle='#f0b429'; ctx.fillRect(-4,-5,3,10);
+        ctx.globalAlpha=0.3; ctx.fillStyle='#e74c3c';
+        ctx.beginPath(); ctx.ellipse(-18,0,16,4,0,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }catch(e){ctx.restore();}
+    },
+    speed:7, size:16, color:'#e74c3c', trailColor:'rgba(231,76,60,0.4)'
+  },
+  fireball:{
+    draw(p){
+      try{
+        ctx.save(); ctx.translate(p.x,p.y);
+        const sz = safeNum(p.size,14);
+        /* BUG FIX: createRadialGradient crash khi r1>=r2 hoặc NaN */
+        const r0 = Math.max(0.1, sz*0.4);
+        const r1 = Math.max(r0+1, sz*1.5);
+        const g = ctx.createRadialGradient(0,0,r0,0,0,r1);
+        g.addColorStop(0,'rgba(255,200,50,0.9)');
+        g.addColorStop(0.5,'rgba(230,80,20,0.7)');
+        g.addColorStop(1,'rgba(200,30,10,0)');
+        ctx.fillStyle=g;
+        ctx.beginPath(); ctx.arc(0,0,r1,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='#fff5c0';
+        ctx.beginPath(); ctx.arc(0,0,Math.max(1,sz*0.5),0,Math.PI*2); ctx.fill();
+        /* tia lửa */
+        ctx.strokeStyle='rgba(255,160,20,0.7)'; ctx.lineWidth=1.5;
+        for(let i=0;i<6;i++){
+          const a = safeNum(p.t)*3 + i*(Math.PI/3);
+          const r = sz*(1+0.3*Math.sin(safeNum(p.t)*8+i));
+          if(!isFiniteNum(a)||!isFiniteNum(r)) continue;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a)*sz*0.4, Math.sin(a)*sz*0.4);
+          ctx.lineTo(Math.cos(a)*r,      Math.sin(a)*r);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }catch(e){ctx.restore();}
+    },
+    speed:5, size:14, color:'#e67e22', trailColor:'rgba(230,80,20,0.5)'
+  },
+  arrow:{
+    draw(p){
+      try{
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(safeNum(p.angle));
+        ctx.strokeStyle='#c8a97e'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(-18,0); ctx.lineTo(10,0); ctx.stroke();
+        ctx.fillStyle='#c0392b';
+        ctx.beginPath(); ctx.moveTo(10,0); ctx.lineTo(2,-4); ctx.lineTo(2,4); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='#7cfc00'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(-18,0); ctx.lineTo(-12,-5); ctx.moveTo(-18,0); ctx.lineTo(-12,5); ctx.stroke();
+        ctx.restore();
+      }catch(e){ctx.restore();}
+    },
+    speed:10, size:10, color:'#c0392b', trailColor:'rgba(200,170,100,0.4)'
+  },
+  multiArrow:{
+    draw(p){
+      try{
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(safeNum(p.angle));
+        ctx.strokeStyle='#f4d03f'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(-14,0); ctx.lineTo(8,0); ctx.stroke();
+        ctx.fillStyle='#e74c3c';
+        ctx.beginPath(); ctx.moveTo(8,0); ctx.lineTo(1,-3); ctx.lineTo(1,3); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha=0.5; ctx.strokeStyle='#f4d03f'; ctx.lineWidth=1;
+        for(let i=1;i<=3;i++){ctx.beginPath();ctx.moveTo(-14-i*5,-(i%2)*3);ctx.lineTo(-10-i*5,-(i%2)*3);ctx.stroke();}
+        ctx.restore();
+      }catch(e){ctx.restore();}
+    },
+    speed:12, size:8, color:'#f4d03f', trailColor:'rgba(244,208,63,0.4)'
+  },
+  shield_bash:{
+    draw(p){
+      try{
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(safeNum(p.t)*0.2);
+        ctx.fillStyle='#c0392b';
+        ctx.beginPath(); ctx.moveTo(0,-14); ctx.bezierCurveTo(14,-14,14,5,0,14); ctx.bezierCurveTo(-14,5,-14,-14,0,-14); ctx.fill();
+        ctx.fillStyle='#e74c3c';
+        ctx.beginPath(); ctx.moveTo(0,-10); ctx.bezierCurveTo(9,-10,9,3,0,10); ctx.bezierCurveTo(-9,3,-9,-10,0,-10); ctx.fill();
+        ctx.fillStyle='#f39c12'; ctx.beginPath(); ctx.arc(0,0,3,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }catch(e){ctx.restore();}
+    },
+    speed:6, size:14, color:'#c0392b', trailColor:'rgba(192,57,43,0.4)'
+  },
+  heal:{
+    draw(p){
+      try{
+        ctx.save(); ctx.translate(p.x,p.y); ctx.globalAlpha=0.85;
+        for(let i=0;i<5;i++){
+          const a=i*(Math.PI*2/5)+safeNum(p.t)*0.05;
+          const r=8+4*Math.sin(safeNum(p.t)*0.2+i);
+          if(!isFiniteNum(a)||!isFiniteNum(r)) continue;
+          ctx.fillStyle=i%2===0?'#2ecc71':'#a8e6cf';
+          ctx.beginPath(); ctx.arc(Math.cos(a)*r,Math.sin(a)*r,3,0,Math.PI*2); ctx.fill();
+        }
+        ctx.globalAlpha=0.9; ctx.fillStyle='#27ae60';
+        ctx.fillRect(-3,-10,6,20); ctx.fillRect(-10,-3,20,6);
+        ctx.fillStyle='#a8f0c8';
+        ctx.fillRect(-2,-8,4,16); ctx.fillRect(-8,-2,16,4);
+        ctx.restore();
+      }catch(e){ctx.restore();}
+    },
+    speed:4, size:12, color:'#2ecc71', trailColor:'rgba(46,204,113,0.5)'
+  }
+};
+
+function addTrail(p){
+  particles.push({
+    x:p.x+(Math.random()-.5)*6, y:p.y+(Math.random()-.5)*6,
+    vx:(Math.random()-.5)*1.5,  vy:(Math.random()-.5)*1.5-.5,
+    alpha:.6, size:p.type.size*(.25+Math.random()*.35),
+    color:p.type.trailColor, isImpact:false
+  });
+}
+function addImpact(x,y,color,count=8){
+  for(let i=0;i<count;i++){
+    const a=(Math.PI*2/count)*i+Math.random()*.5, spd=2+Math.random()*4;
+    particles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd-1,alpha:1,size:3+Math.random()*4,color,isImpact:true});
+  }
+}
+
+function launchProjectile(srcEl, dstEl, typeName, onArrive, delay=0){
+  if(!srcEl || !dstEl){ if(onArrive) onArrive(); return; }
+  const sr=srcEl.getBoundingClientRect(), dr=dstEl.getBoundingClientRect();
+  const sx=sr.left+sr.width/2,  sy=sr.top+sr.height/2;
+  const dx=dr.left+dr.width/2,  dy=dr.top+dr.height/2;
+  /* BUG FIX: nếu tọa độ không hợp lệ (element ẩn/zero-size) → gọi callback ngay */
+  if(!isFiniteNum(sx)||!isFiniteNum(sy)||!isFiniteNum(dx)||!isFiniteNum(dy)){
+    if(onArrive) onArrive(); return;
+  }
+  const dist = Math.hypot(dx-sx, dy-sy);
+  const type = PROJ[typeName] || PROJ.arrow;
+  const maxT = Math.max(20, dist/type.speed);
+  setTimeout(()=>{
+    projectiles.push({x:sx,y:sy,sx,sy,dx,dy,t:0,maxT,angle:Math.atan2(dy-sy,dx-sx),type,onArrive,color:type.color});
+    if(!animFrame) animateCanvas();
+  }, delay);
+}
+
+function launchAoE(srcEl, dstEls, onAllArrive){
+  if(!dstEls.length){ if(onAllArrive) onAllArrive(); return; }
+  let cnt=0;
+  dstEls.forEach((el,i)=>launchProjectile(srcEl,el,'fireball',()=>{ if(++cnt>=dstEls.length&&onAllArrive) onAllArrive(); },i*120));
+}
+
+function animateCanvas(){
+  try{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles = particles.filter(p=>p.alpha>0.02);
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.08;
+      p.alpha -= p.isImpact ? .04 : .025;
+      try{
+        ctx.save(); ctx.globalAlpha=Math.max(0,p.alpha); ctx.fillStyle=p.color;
+        ctx.beginPath(); ctx.arc(safeNum(p.x),safeNum(p.y),Math.max(.5,safeNum(p.size,.5)),0,Math.PI*2); ctx.fill();
+        ctx.restore();
+      }catch(e){ctx.restore();}
+    });
+    const rem=[];
+    projectiles.forEach((p,idx)=>{
+      p.t++;
+      const prog=Math.min(p.t/p.maxT,1);
+      p.x = safeNum(p.sx+(p.dx-p.sx)*prog);
+      p.y = safeNum(p.sy+(p.dy-p.sy)*prog - Math.sin(prog*Math.PI)*32);
+      const angleRaw = Math.atan2((p.dy-p.sy)-Math.cos(prog*Math.PI)*Math.PI*32, p.dx-p.sx);
+      p.angle = isFiniteNum(angleRaw) ? angleRaw : 0;
+      addTrail(p);
+      p.type.draw(p);
+      if(prog>=1){ addImpact(p.dx,p.dy,p.color,10); if(p.onArrive) p.onArrive(); rem.push(idx); }
+    });
+    rem.reverse().forEach(i=>projectiles.splice(i,1));
+  }catch(e){ console.warn('canvas err',e); }
+  if(projectiles.length>0||particles.length>0) animFrame=requestAnimationFrame(animateCanvas);
+  else animFrame=null;
+}
+
+/* ═══════════════════════════════════════════════
+   GAME STATE
+   KEY FIX: actionLocked chỉ ngăn DÙNG SKILL,
+   KHÔNG ngăn CLICK CHỌN NHÂN VẬT
+   autoSelectDefaults chỉ reset khi UID không còn hợp lệ
+═══════════════════════════════════════════════ */
+let GS           = null;
+let actionLocked = false;          // chỉ true trong lúc projectile bay
+let safeTimer    = null;           // reset lock sau 4s phòng kẹt
+
+let selActor  = null;   // UID của actor đang chọn
+let selTarget = null;   // UID của target đang chọn
+let uidCnt    = 0;
+const mkUid   = ()=>'u'+(++uidCnt);
+
+const TPL = {
+  warrior:{hp:150,maxHp:150,energy:80, maxEnergy:80, attack:20},
+  mage:   {hp:90, maxHp:90, energy:120,maxEnergy:120,attack:12},
+  archer: {hp:110,maxHp:110,energy:100,maxEnergy:100,attack:18}
+};
+
+function mkChar(name,type){
+  return{...TPL[type],name,char_type:type,is_alive:true,shield:0,
+         status:{defending:false,evading:false},uid:mkUid()};
+}
+function mkTeam(name,list){return{name,members:list.map(m=>mkChar(m.name,m.type))};}
+
+function initBattle(setA,setB){
+  clearTimeout(safeTimer);
+  actionLocked=false;
+  GS={turn:1,winner:null,
+      team_a:mkTeam(setA.name,setA.members),
+      team_b:mkTeam(setB.name,setB.members),
+      key:'a', log:[]};
+  selActor=null; selTarget=null;
+  pickDefaults();
+}
+
+const activeTeam = ()=> GS.key==='a'?GS.team_a:GS.team_b;
+const enemyTeam  = ()=> GS.key==='a'?GS.team_b:GS.team_a;
+const aliveOf    = t => t.members.filter(m=>m.is_alive);
+const allChars   = ()=>[...GS.team_a.members,...GS.team_b.members];
+const byUid      = id=> allChars().find(c=>c.uid===id)||null;
+const inActive   = c => c && activeTeam().members.includes(c);
+const inEnemy    = c => c && enemyTeam().members.includes(c);
+
+/* pickDefaults: chỉ reset nếu selection hiện tại KHÔNG còn hợp lệ */
+function pickDefaults(){
+  const actors  = aliveOf(activeTeam());
+  const enemies = aliveOf(enemyTeam());
+  /* actor: reset nếu null / chết / không thuộc active team */
+  const ca = byUid(selActor);
+  if(!ca || !ca.is_alive || !inActive(ca))
+    selActor = actors.length ? actors[0].uid : null;
+  /* target: reset nếu null / chết / thuộc active team (bạn không thể đánh đồng đội) */
+  const ct = byUid(selTarget);
+  if(!ct || !ct.is_alive || inActive(ct))
+    selTarget = enemies.length ? enemies[0].uid : null;
+}
+
+function switchTurn(){
+  if(GS.key==='b') GS.turn++;
+  GS.key = GS.key==='a'?'b':'a';
+  pickDefaults();    /* đổi lượt → cập nhật selection cho đội mới */
+}
+function checkWinner(){
+  if(!aliveOf(GS.team_a).length) GS.winner=GS.team_b.name;
+  else if(!aliveOf(GS.team_b).length) GS.winner=GS.team_a.name;
+}
+function addLog(msg,type=''){GS.log.unshift({msg,type});if(GS.log.length>25)GS.log.pop();}
+const rng = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+function calcDmg(target,raw){
+  if(target.status.evading)  {target.status.evading=false;  return{evaded:true,blocked:false,dealt:0};}
+  if(target.status.defending){target.status.defending=false;return{evaded:false,blocked:true,dealt:0};}
+  let d=raw;
+  if(target.shield>0){const ab=Math.min(target.shield,d);target.shield-=ab;d-=ab;}
+  d=Math.max(0,d);
+  target.hp=Math.max(0,target.hp-d);
+  if(target.hp===0) target.is_alive=false;
+  return{evaded:false,blocked:false,dealt:d};
+}
+
+/* ═══════════════════════════════════════════════
+   SKILL DEFINITIONS
+═══════════════════════════════════════════════ */
+const SKILLS={
+  warrior:[
+    {id:'basic_attack',icon:'⚔️',label:'Tấn Công',   cost:0, type:'basic',       proj:'sword',      fx:'atk', aoe:false},
+    {id:'shield_bash', icon:'🛡️',label:'Shield Bash', cost:25,type:'skill',       proj:'shield_bash',fx:'atk', aoe:false},
+    {id:'defend',      icon:'🔰',label:'Phòng Thủ',  cost:15,type:'defend-skill', proj:null,         fx:'def', aoe:false},
+  ],
+  mage:[
+    {id:'basic_attack',icon:'🪄',label:'Tấn Công',   cost:0, type:'basic',       proj:'fireball',   fx:'atk', aoe:false},
+    {id:'fireball',    icon:'🔥',label:'Fireball',   cost:40,type:'skill',       proj:'fireball',   fx:'atk', aoe:true},
+    {id:'heal',        icon:'✨',label:'Hồi Máu',    cost:30,type:'heal-skill',  proj:'heal',       fx:'heal',aoe:false},
+  ],
+  archer:[
+    {id:'basic_attack',icon:'🏹',label:'Tấn Công',   cost:0, type:'basic',       proj:'arrow',      fx:'atk', aoe:false},
+    {id:'multi_shot',  icon:'🎯',label:'Multi Shot', cost:30,type:'skill',       proj:'multiArrow', fx:'atk', aoe:false,count:3},
+    {id:'evade',       icon:'💨',label:'Né Tránh',   cost:20,type:'evade-skill', proj:null,         fx:'evd', aoe:false},
+  ]
+};
+
+/* ═══════════════════════════════════════════════
+   DOM HELPERS
+═══════════════════════════════════════════════ */
+const $  = id => document.getElementById(id);
+const $u = uid=> document.querySelector(`.bf-char[data-uid="${uid}"]`);
+
+function anim(uid,cls,ms=1000){
+  const el=$u(uid); if(!el)return;
+  el.classList.remove('hit-flash','healing','evading');
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(()=>el&&el.classList.remove(cls),ms);
+}
+
+function pop(text,cls,uid){
+  const el=$u(uid);
+  const d=document.createElement('div');
+  d.className='dmg-pop '+cls; d.textContent=text;
+  if(el){const r=el.getBoundingClientRect();d.style.left=(r.left+r.width/2-24)+'px';d.style.top=(r.top-5)+'px';}
+  else{d.style.left=(20+Math.random()*50)+'vw';d.style.top=(20+Math.random()*20)+'vh';}
+  document.body.appendChild(d); setTimeout(()=>d.parentNode&&d.remove(),1500);
+}
+
+function flash(col='rgba(155,89,182,.45)'){
+  const d=document.createElement('div');
+  d.className='skill-flash-overlay';
+  d.style.background=`radial-gradient(ellipse at center,${col},transparent 70%)`;
+  document.body.appendChild(d); setTimeout(()=>d.parentNode&&d.remove(),500);
+}
+
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.parentNode&&t.remove(),2600);
+}
+
+/* ═══════════════════════════════════════════════
+   LOCK / UNLOCK
+═══════════════════════════════════════════════ */
+function lock(){
+  actionLocked=true;
+  clearTimeout(safeTimer);
+  safeTimer=setTimeout(forceUnlock,4000);   /* safety: luôn mở sau 4s */
+}
+function unlock(){
+  clearTimeout(safeTimer);
+  actionLocked=false;
+  renderAll();
+}
+function forceUnlock(){
+  actionLocked=false;
+  if(GS) renderAll();
+}
+
+/* ═══════════════════════════════════════════════
+   FINISH TURN  — đổi lượt đồng bộ, unlock async
+═══════════════════════════════════════════════ */
+function finishTurn(){
+  checkWinner();
+  if(!GS.winner) switchTurn();   /* pickDefaults() gọi bên trong */
+  renderAll();                   /* render ngay với selection mới */
+  setTimeout(()=>{
+    unlock();
+    if(GS&&GS.winner){
+      setTimeout(()=>{
+        $('winner-text').textContent='🏆 '+GS.winner+' chiến thắng!';
+        $('winner-modal').classList.remove('hidden');
+      },400);
+    }
+  },180);
+}
+
+/* ═══════════════════════════════════════════════
+   EXECUTE SKILL  — gọi từ skill button
+═══════════════════════════════════════════════ */
+function useSkill(charType,skillId){
+  if(!GS||GS.winner) return;
+  if(actionLocked){ toast('⏳ Đợi animation xong...'); return; }
+
+  const sk=(SKILLS[charType]||[]).find(s=>s.id===skillId);
+  if(!sk) return;
+
+  /* Nếu actor hiện tại không đúng charType → tìm người phù hợp */
+  let actor=byUid(selActor);
+  if(!actor||!actor.is_alive||actor.char_type!==charType||!inActive(actor)){
+    actor=aliveOf(activeTeam()).find(c=>c.char_type===charType);
+    if(!actor){toast('⚠ Không có '+charType+' nào còn sống trong đội!');return;}
+    selActor=actor.uid;
+  }
+
+  if(sk.cost>0&&actor.energy<sk.cost){toast('⚡ Không đủ năng lượng!');return;}
+
+  lock();
+
+  /* cộng/trừ energy */
+  actor.energy=Math.max(0,actor.energy-sk.cost);
+  if(sk.cost===0) actor.energy=Math.min(actor.maxEnergy,actor.energy+10);
+
+  /* ── Phòng thủ ── */
+  if(sk.fx==='def'){
+    actor.status.defending=true;
+    addLog(`🔰 ${actor.name} PHÒNG THỦ! Đòn tiếp theo bị chặn!`,'defend');
+    pop('🔰 PHÒNG THỦ!','defend-pop',actor.uid);
+    renderAll(); finishTurn(); return;
+  }
+  /* ── Né tránh ── */
+  if(sk.fx==='evd'){
+    actor.status.evading=true;
+    addLog(`💨 ${actor.name} NÉ TRÁNH! Đòn tiếp theo sẽ miss!`,'evade');
+    pop('💨 NÉ TRÁNH!','evade-pop',actor.uid);
+    anim(actor.uid,'evading',700);
+    renderAll(); finishTurn(); return;
+  }
+  /* ── Hồi máu ── */
+  if(sk.fx==='heal'){
+    const amt=rng(30,50);
+    actor.hp=Math.min(actor.maxHp,actor.hp+amt);
+    addLog(`✨ ${actor.name} hồi phục +${amt} HP! (${actor.hp}/${actor.maxHp})`,'heal');
+    pop(`+${amt}♥`,'heal-pop',actor.uid);
+    anim(actor.uid,'healing',1200);
+    const srcEl=$u(actor.uid);
+    if(srcEl&&sk.proj) launchProjectile(srcEl,srcEl,sk.proj,()=>{renderAll();finishTurn();});
+    else{renderAll();finishTurn();}
+    return;
+  }
+
+  /* ── Tấn công ── */
+  const enemies=aliveOf(enemyTeam());
+  if(!enemies.length){unlock();return;}
+
+  /* validate target */
+  let tgt=byUid(selTarget);
+  if(!tgt||!tgt.is_alive||inActive(tgt)){tgt=enemies[0];selTarget=tgt.uid;}
+
+  const srcEl=$u(actor.uid);
+
+  /* AoE Fireball */
+  if(sk.aoe){
+    const dstEls=enemies.map(e=>$u(e.uid)).filter(Boolean);
+    launchAoE(srcEl,dstEls,()=>{
+      let tot=0;
+      enemies.forEach(e=>{
+        if(!e.is_alive)return;
+        const r=calcDmg(e,rng(Math.floor(actor.attack*1.8),Math.floor(actor.attack*2.8)));
+        if(r.evaded){addLog(`💨 ${e.name} né Fireball!`,'evade');pop('MISS!','miss',e.uid);anim(e.uid,'evading',600);}
+        else if(r.blocked){addLog(`🔰 ${e.name} chặn Fireball!`,'defend');pop('BLOCK!','blocked',e.uid);}
+        else{tot+=r.dealt;pop(`-${r.dealt}`,'skill',e.uid);anim(e.uid,'hit-flash',400);}
+        if(!e.is_alive)addLog(`☠ ${e.name} bị đánh bại!`,'kill');
+      });
+      addLog(`🔥 ${actor.name} FIREBALL! Tổng ${tot} sát thương!`,'skill');
+      flash('#e67e22'); finishTurn();
+    });
+    return;
+  }
+
+  /* Multi Shot */
+  if(sk.count){
+    const shots=sk.count; let fin=0,tot=0;
+    for(let i=0;i<shots;i++){
+      const t2=enemies[rng(0,enemies.length-1)];
+      const d2=$u(t2.uid);
+      launchProjectile(srcEl,d2,sk.proj,()=>{
+        const r=calcDmg(t2,rng(Math.floor(actor.attack*.7),Math.floor(actor.attack*1.1)));
+        if(r.evaded)pop('MISS!','miss',t2.uid);
+        else if(r.blocked)pop('BLOCK!','blocked',t2.uid);
+        else{tot+=r.dealt;pop(`-${r.dealt}`,'skill',t2.uid);anim(t2.uid,'hit-flash',400);}
+        if(!t2.is_alive)addLog(`☠ ${t2.name} bị đánh bại!`,'kill');
+        if(++fin>=shots){
+          addLog(`🏹 ${actor.name} MULTI SHOT! Tổng ${tot} sát thương!`,'skill');
+          finishTurn();
+        } else renderAll();
+      },i*220);
+    }
+    return;
+  }
+
+  /* Single target */
+  const d2=$u(tgt.uid);
+  launchProjectile(srcEl,d2,sk.proj||'arrow',()=>{
+    let raw;
+    if(sk.id==='shield_bash'){raw=rng(Math.floor(actor.attack*1.3),Math.floor(actor.attack*1.8));actor.shield=30;}
+    else raw=rng(actor.attack-2,actor.attack+8);
+    const r=calcDmg(tgt,raw);
+    if(r.evaded){addLog(`💨 ${tgt.name} né đòn của ${actor.name}!`,'evade');pop('MISS!','miss',tgt.uid);anim(tgt.uid,'evading',600);}
+    else if(r.blocked){addLog(`🔰 ${tgt.name} chặn đòn của ${actor.name}!`,'defend');pop('BLOCK!','blocked',tgt.uid);}
+    else{
+      pop(`-${r.dealt}`,sk.id!=='basic_attack'?'skill':'attack',tgt.uid);
+      anim(tgt.uid,'hit-flash',400);
+      if(sk.id==='shield_bash'){addLog(`⚔ ${actor.name} SHIELD BASH! ${r.dealt} sát thương + Khiên 30!`,'skill');flash('#c0392b');}
+      else addLog(`⚔ ${actor.name} tấn công ${tgt.name} gây ${r.dealt} sát thương!`);
+    }
+    if(!tgt.is_alive)addLog(`☠ ${tgt.name} bị đánh bại!`,'kill');
+    finishTurn();
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   CLICK NHÂN VẬT  — KHÔNG bị block bởi actionLocked
+═══════════════════════════════════════════════ */
+function clickChar(uid){
+  if(!GS) return;
+  /* KHÔNG check actionLocked ở đây — user có thể chọn nhân vật bất cứ lúc nào */
+  const c=byUid(uid);
+  if(!c||!c.is_alive) return;
+  if(inActive(c)) selActor=uid;
+  else if(inEnemy(c)) selTarget=uid;
+  renderAll();
+}
+
+/* ═══════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════ */
+function renderAll(){
+  if(!GS)return;
+  $('turn-badge').textContent=`Lượt ${GS.turn} — ${activeTeam().name}`;
+  renderTeam('bf-team-a',GS.team_a,GS.key==='a',false);
+  renderTeam('bf-team-b',GS.team_b,GS.key==='b',true);
+  renderHPbars('hp-team-a',GS.team_a);
+  renderHPbars('hp-team-b',GS.team_b);
+  renderPanel();
+  renderLog();
+  renderHint();
+}
+
+function renderTeam(cid,team,isAct,flip){
+  const box=$( cid);
+  const existing=box.querySelectorAll('.bf-char');
+  /* rebuild nếu số lượng thay đổi */
+  if(existing.length!==team.members.length){
+    box.innerHTML=team.members.map(m=>buildCard(m,isAct,flip)).join('');
+    return;
+  }
+  /* patch — chỉ cập nhật attribute, giữ animation classes */
+  team.members.forEach((m,i)=>patchCard(existing[i],m,isAct));
+}
+
+function buildCard(m,isAct,flip){
+  const pct=m.is_alive?Math.round(m.hp/m.maxHp*100):0;
+  const hc=pct>50?'':pct>25?'medium':'low';
+  const dir=flip?'transform:scaleX(-1)':'';
+  const cls=['bf-char',
+    !m.is_alive?'dead':'',
+    isAct&&m.is_alive?'active-turn-team':'',
+    m.uid===selActor?'selected-actor':'',
+    m.uid===selTarget?'selected-target':''
+  ].filter(Boolean).join(' ');
+  const si=[
+    m.status.defending?`<span class="status-icon defend">🔰</span>`:'',
+    m.status.evading?  `<span class="status-icon evade">💨</span>` :''
+  ].join('');
+  return `<div class="${cls}" data-uid="${m.uid}" onclick="clickChar('${m.uid}')">
+    <div class="char-overhead">
+      <div class="char-status-icons">${si}</div>
+      <div class="char-name-tag">${m.is_alive?'':'☠ '}${m.name}</div>
+      <div class="overhead-hp-track"><div class="overhead-hp-fill ${hc}" style="width:${pct}%"></div></div>
+      <div class="overhead-hp-text">${m.hp}/${m.maxHp}</div>
+    </div>
+    <div style="${dir}">${CHAR_SVG[m.char_type](!m.is_alive)}</div>
+    <div class="char-select-ring"></div>
+    <div class="char-shadow"></div>
+  </div>`;
+}
+
+function patchCard(card,m,isAct){
+  card.classList.toggle('dead',!m.is_alive);
+  card.classList.toggle('active-turn-team',isAct&&m.is_alive);
+  card.classList.toggle('selected-actor',m.uid===selActor);
+  card.classList.toggle('selected-target',m.uid===selTarget);
+  const pct=m.is_alive?Math.round(m.hp/m.maxHp*100):0;
+  const hc=pct>50?'':pct>25?'medium':'low';
+  const fill=card.querySelector('.overhead-hp-fill');
+  if(fill){fill.style.width=pct+'%';fill.className='overhead-hp-fill '+hc;}
+  const ht=card.querySelector('.overhead-hp-text');
+  if(ht) ht.textContent=`${m.hp}/${m.maxHp}`;
+  const nm=card.querySelector('.char-name-tag');
+  if(nm) nm.textContent=(m.is_alive?'':'☠ ')+m.name;
+  const si=card.querySelector('.char-status-icons');
+  if(si) si.innerHTML=[
+    m.status.defending?`<span class="status-icon defend">🔰</span>`:'',
+    m.status.evading?  `<span class="status-icon evade">💨</span>` :''
+  ].join('');
+}
+
+function renderHPbars(cid,team){
+  const ic={warrior:'⚔',mage:'🔥',archer:'🏹'};
+  $(cid).innerHTML=team.members.map(m=>{
+    const p=Math.round(m.hp/m.maxHp*100),c=p>50?'':p>25?'medium':'low';
+    return `<div class="member-hp-row" style="${m.is_alive?'':'opacity:.4'}">
+      <div class="hp-avatar">${ic[m.char_type]}</div>
+      <div class="member-hp-track"><div class="member-hp-fill ${c}" style="width:${p}%"></div></div>
+      <div class="member-hp-label">${m.name} ${m.hp}/${m.maxHp}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderPanel(){
+  const actor=byUid(selActor);
+  const labels={warrior:'Chiến Binh',mage:'Pháp Sư',archer:'Cung Thủ'};
+  const isAct=actor&&inActive(actor)&&actor.is_alive;
+  $('action-light').className='action-light'+(isAct&&!actionLocked&&!GS.winner?' go':'');
+  if(!actor){
+    $('panel-actor-name').textContent='—';
+    $('panel-actor-type').textContent='Click nhân vật để chọn';
+    $('skill-grid').innerHTML='';
+    $('energy-fill').style.width='0%';
+    $('energy-text').textContent='0/0';
+    return;
+  }
+  $('panel-actor-name').textContent=actor.name;
+  const buffs=(actor.status.defending?' 🔰':'')+(actor.status.evading?' 💨':'');
+  $('panel-actor-type').textContent=(labels[actor.char_type]||actor.char_type)+(isAct?'':' ⏳')+buffs;
+  const ep=Math.round(actor.energy/actor.maxEnergy*100);
+  $('energy-fill').style.width=ep+'%';
+  $('energy-text').textContent=`${actor.energy}/${actor.maxEnergy}`;
+  const sks=SKILLS[actor.char_type]||[];
+  $('skill-grid').innerHTML=sks.map(sk=>{
+    /* skill chỉ enable khi: đúng lượt + không đang khoá + đủ EP */
+    const canUse=isAct&&!actionLocked&&!GS.winner&&(sk.cost===0||actor.energy>=sk.cost);
+    const active=(sk.fx==='def'&&actor.status.defending)||(sk.fx==='evd'&&actor.status.evading);
+    return `<div class="skill-btn ${sk.type}${canUse?'':' disabled'}${active?' active-buff':''}"
+                 onclick="useSkill('${actor.char_type}','${sk.id}')">
+      <div class="skill-icon">${sk.icon}</div>
+      <div class="skill-label">${sk.label}</div>
+      <div class="skill-cost ${!sk.cost?'free':''}">${sk.cost?sk.cost+' EP':'FREE'}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHint(){
+  const actor=byUid(selActor), tgt=byUid(selTarget);
+  const isAct=actor&&inActive(actor)&&actor.is_alive;
+  const h=$('target-hint'); if(!h)return;
+  if(!isAct){h.textContent='';return;}
+  if(!tgt||!tgt.is_alive||inActive(tgt)) h.textContent='🎯 Click kẻ địch để chọn mục tiêu';
+  else h.textContent=`🎯 Mục tiêu: ${tgt.name}  HP ${tgt.hp}/${tgt.maxHp}`;
+}
+
+function renderLog(){
+  const map={skill:'skill-line',kill:'kill-line',defend:'defend-line',heal:'heal-line',evade:'evade-line'};
+  $('log-content').innerHTML=GS.log.map(l=>`<div class="log-line ${map[l.type]||''}">${l.msg}</div>`).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   SETUP & SCREENS
+═══════════════════════════════════════════════ */
+let tAm=[],tBm=[];
+function addMember(t){
+  const n=$(`new-name-${t}`),tp=$(`new-type-${t}`),name=n.value.trim();
+  if(!name)return alert('Nhập tên nhân vật!');
+  const a=t==='a'?tAm:tBm;
+  if(a.length>=4)return alert('Tối đa 4 nhân vật mỗi đội!');
+  a.push({name,type:tp.value});renderMembers(t);n.value='';
+}
+function removeMember(t,i){(t==='a'?tAm:tBm).splice(i,1);renderMembers(t);}
+function renderMembers(t){
+  const a=t==='a'?tAm:tBm,ic={warrior:'⚔',mage:'🔥',archer:'🏹'};
+  $(`team-${t}-members`).innerHTML=a.map((m,i)=>`<div class="member-tag">
+    <span>${ic[m.type]} <b>${m.name}</b></span>
+    <span class="remove" onclick="removeMember('${t}',${i})">✕</span>
+  </div>`).join('');
+}
+function startBattle(){
+  if(!tAm.length||!tBm.length)return alert('Mỗi đội cần ít nhất 1 nhân vật!');
+  initBattle({name:$('team-a-name').value||'Anh Hùng',members:tAm},
+             {name:$('team-b-name').value||'Bóng Tối',members:tBm});
+  setScreen('battle-screen'); renderAll();
+}
+function restartGame(){$('winner-modal').classList.add('hidden');showSetup();}
+function setScreen(id){['title-screen','setup-screen','battle-screen'].forEach(s=>$(s).classList.toggle('active',s===id));}
+function showTitle(){setScreen('title-screen');$('winner-modal').classList.add('hidden');}
+function showSetup(){setScreen('setup-screen');}
+function showAbout(){$('about-modal').classList.remove('hidden');}
+
+/* ═══════════════════════════════════════════════
+   SAVE / LOAD
+═══════════════════════════════════════════════ */
+function saveGame(){
+  if(!GS)return toast('Chưa có game để lưu!');
+  const nm=prompt('Tên file lưu:','save_'+new Date().toLocaleDateString('vi').replace(/\//g,'-'));
+  if(!nm)return;
+  const s=JSON.parse(localStorage.getItem('bfSv')||'{}');
+  s[nm]={data:JSON.stringify(GS),date:new Date().toLocaleString('vi')};
+  localStorage.setItem('bfSv',JSON.stringify(s));
+  toast('✅ Đã lưu: '+nm);
+}
+function loadSave(nm){
+  const s=JSON.parse(localStorage.getItem('bfSv')||'{}');
+  if(!s[nm])return toast('Không tìm thấy!');
+  GS=JSON.parse(s[nm].data);
+  actionLocked=false; clearTimeout(safeTimer);
+  selActor=null; selTarget=null; pickDefaults();
+  closeSaves(); setScreen('battle-screen'); renderAll();
+  toast('✅ Đã load: '+nm);
+}
+function deleteSave(nm){
+  if(!confirm(`Xóa "${nm}"?`))return;
+  const s=JSON.parse(localStorage.getItem('bfSv')||'{}');
+  delete s[nm]; localStorage.setItem('bfSv',JSON.stringify(s)); renderSavesList();
+}
+function renderSavesList(){
+  const sv=Object.entries(JSON.parse(localStorage.getItem('bfSv')||'{}')).map(([n,v])=>({name:n,date:v.date})).reverse();
+  $('saves-list').innerHTML=!sv.length
+    ?'<p style="color:rgba(180,200,140,.4);padding:10px 0">Chưa có save nào</p>'
+    :sv.map(s=>`<div class="save-item">
+        <div><b style="color:#c8e6c9">${s.name}</b><small>${s.date}</small></div>
+        <div style="display:flex;gap:5px">
+          <button onclick="loadSave('${s.name}')" style="background:rgba(39,174,96,.2);color:#2ecc71;border:1px solid rgba(39,174,96,.3);border-radius:6px;padding:4px 10px;font-size:.78rem;cursor:pointer">Load</button>
+          <button onclick="deleteSave('${s.name}')" style="background:rgba(192,57,43,.2);color:#e74c3c;border:1px solid rgba(192,57,43,.3);border-radius:6px;padding:4px 8px;font-size:.78rem;cursor:pointer">✕</button>
+        </div></div>`).join('');
+}
+function showSavesModal(){renderSavesList();$('saves-modal').classList.remove('hidden');}
+function closeSaves(){$('saves-modal').classList.add('hidden');}
+
+window.onload=()=>{
+  resizeCanvas();
+  const tp=['warrior','mage','archer'];
+  [0,1,2,3,4,5].forEach(i=>{const e=$('sil-'+i);if(e)e.innerHTML=CHAR_SVG[tp[i%3]]();});
+};
+</script>
+</body>
+</html>
